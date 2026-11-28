@@ -1,0 +1,617 @@
+\documentclass[preprint,12pt,authoryear=false]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=22mm,bottom=24mm,left=28mm,right=28mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+\linenumbers
+
+\newcommand{\PM}{TF-PM}
+\newcommand{\ST}{TF-ST}
+\newcommand{\FC}{TF-FC}
+\newcommand{\MSR}{TF-MSR}
+
+\journal{Information and Software Technology}
+\makeatletter\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty\def\@oddfoot{\hfill\thepage\hfill}\let\@evenfoot\@oddfoot}\makeatother
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Process Mining, Stochastic Modelling, and Forecasting of Software Development Processes: A Systematic Mapping Study}
+
+\author[pucpr]{Rodrigo Almeida de Oliveira\corref{cor1}}
+\ead{rodrigo.almeida1@pucpr.edu.br}
+\author[pucpr]{Juliano de Paulo Ribeiro}
+\ead{juliano.ribeiro@pucpr.edu.br}
+\author[pucpr]{Edson Emilio Scalabrin}
+\ead{scalabrin@ppgia.pucpr.br}
+\cortext[cor1]{Corresponding author.}
+\affiliation[pucpr]{organization={Pontifícia Universidade Católica do Paraná (PUCPR), Graduate Program in Informatics (PPGIa)},
+  city={Curitiba}, state={PR}, country={Brazil}}
+
+\begin{abstract}\small
+\textbf{Context.} Software repositories record development as time-stamped events. Process mining (PM), stochastic modelling, and forecasting of process metrics exploit such traces, largely independently.
+\textbf{Objective.} To map the primary studies that apply these techniques to software development data, to characterise how the three lines have evolved, and to measure how far they have been integrated.
+\textbf{Method.} A systematic mapping study reported against SEGRESS. Five libraries and citation snowballing to saturation gave 5,783 unique records (12 April 2026). A language model served as a first-pass screening aid; every record it excluded or left undecided was re-screened by two human reviewers. Studies were classified into four technique and data families and into four integration levels (L0--L3). RQ3 core fields were human-extracted on a priority set of 293 studies; the remaining 1\,417 received suggestion-assisted coding of the same fields.
+\textbf{Results.} The corpus contains 1710 studies published between 1994 and 2026, all classified (435 from the base search, 126 from the Phase-3 ML/forecasting block, and 1\,154 from Wohlin snowballing to saturation, minus 7 IC1 removals, with a net $+2$ adjustment from the F2.3 blind re-screen). Stochastic modelling appears in 16.9\% and process mining in 11.3\%; the two lines meet in 14 studies. Forecasting appears in 78.0\% (1334 studies), predominantly as FC-only work (1225) after snowballing, otherwise mostly paired with stochastic models (99) rather than process mining (10). Two studies carry all three technique families (L2); none couples them through specified interfaces evaluated end-to-end (L3).
+\textbf{Conclusion.} The field is fragmented along community lines rather than short of techniques. In this corpus, process-aware stochastic forecasting---mined process structure parameterising a stochastic forecast of a process metric---is unobserved among the 14 \PM{}+\ST{} studies. A four-direction research agenda is proposed from the observed gaps.
+\end{abstract}
+
+\begin{highlights}
+\item 1710 studies apply process mining, stochastic models or forecasting to SDLC data.
+\item Forecasting leads every period; process mining leads after 2013.
+\item Process mining and stochastic modelling meet in 14 of 1710 studies.
+\item Two studies combine all three; none couples them with end-to-end evaluation.
+\item Replication package: Zenodo DOI 10.5281/zenodo.24173218.
+\end{highlights}
+
+\begin{keyword}
+Systematic mapping study \sep Process mining \sep Stochastic modelling \sep Software process forecasting \sep Mining software repositories
+\end{keyword}
+
+\end{frontmatter}
+
+% =================================================================
+\section{Introduction}\label{sec:intro}
+
+Software organisations routinely need to answer forecasting questions about their own development process: when a feature will be delivered, how long an issue will remain open, or whether a release will slip. The data needed to answer them already exists as a by-product of everyday work. Commits, issue transitions, pull requests, code reviews, and CI/CD executions are all time-stamped events.
+
+Three research communities have developed techniques that can exploit these traces, largely independently of one another. Process mining (PM) discovers, checks, and enhances process models from event logs, and has been applied to software repositories since the work of Cook and Wolf~\cite{cook1995,cook1998} and Rubin et al.~\cite{rubin2007}. Stochastic modelling, including Markov chains, stochastic Petri nets, and Monte Carlo simulation, has a long tradition in software reliability and process simulation~\cite{whittaker1994,ali2014}. Machine-learning-based prediction dominates mining-software-repositories research on defects, effort, and outcomes~\cite{kagdi2007,hall2012} and, in business process management, predictive process monitoring~\cite{marquez2018}.
+
+Combining the three is attractive because each covers a weakness of the others. PM provides an empirically grounded process structure. Stochastic models turn that structure into probability distributions over future paths and durations. Learned models can correct systematic errors using context features. Whether such combinations have been built, and on which data, is not known.
+
+\paragraph{Related secondary studies}
+Existing secondary studies each cover one side of this space. Predictive process monitoring has been surveyed and benchmarked for outcome prediction~\cite{teinemaa2019}, remaining-time prediction~\cite{verenich2019}, deep-learning methods~\cite{ramamaneiro2023}, and in general~\cite{marquez2018}, but on business event logs rather than software development processes. General mappings of process mining applications~\cite{garcia2019,thiede2018} treat software engineering as one domain among many and do not address forecasting. Within software engineering, secondary studies have covered process simulation modelling~\cite{zhang2010,ali2014}, process mining of FLOSS event logs~\cite{mukala2015}, software process mining with Petri nets~\cite{thamizharasan2016}, continuous software monitoring backed by process mining~\cite{stepanov2026}, repository mining~\cite{kagdi2007}, and defect prediction~\cite{hall2012}. None maps the joint use of process mining, stochastic modelling, and forecasting on software development data.
+
+\paragraph{Contributions}
+This article reports a systematic mapping study of that intersection. Its contributions are:
+\begin{enumerate}
+\item a corpus of 1710 primary studies, openly available with the screening and classification records;
+\item a classification of the studies into four technique and data families and into four integration levels, with the evolution of each family over three decades; and
+\item an analysis of the gaps between the three research lines, from which we derive a four-direction research agenda.
+\end{enumerate}
+
+The review was motivated by the authors' own work on an integrated forecasting pipeline. We report this because it is a potential source of bias in how the integration levels were defined and read; the definitions in Section~\ref{sec:classification} are therefore stated without reference to any particular architecture, and the threat is discussed in Section~\ref{sec:threats}.
+
+Section~\ref{sec:method} describes the review protocol, Section~\ref{sec:selection} the search and selection results, Section~\ref{sec:results} the answers to the research questions, Section~\ref{sec:discussion} the discussion and research agenda, Section~\ref{sec:threats} the threats to validity, and Section~\ref{sec:conclusion} concludes.
+
+% =================================================================
+\section{Review Protocol}\label{sec:method}
+
+We follow the mapping guidelines of Petersen et al.~\cite{petersen2015}, the guidelines of Kitchenham and Charters~\cite{kitchenham2007}, and the snowballing procedure of Wohlin~\cite{wohlin2014}, and report against SEGRESS~\cite{segress}. The mapping protocol as a whole was not prospectively registered; the Step~2 recall check against the language-model screen was pre-registered on 2026-10-06 and deposited on Zenodo (DOI~\href{https://doi.org/10.5281/zenodo.24148068}{10.5281/zenodo.24148068}). The completed SEGRESS checklist is in the supplementary material.
+
+\subsection{Research questions}\label{sec:rqs}
+
+\begin{description}
+\item[RQ1] How has research applying process mining, stochastic modelling, or forecasting to software development data evolved over time?
+\item[RQ2] Which technique families, and which combinations of them, do the studies use?
+\item[RQ3] Which SDLC phases, event-log sources, and specific techniques do the studies address?
+\item[RQ4] To what extent are process mining, stochastic modelling, and forecasting integrated, and which gaps remain?
+\end{description}
+
+RQ1 and RQ2 characterise the corpus. RQ3 describes what the studies analyse and with which algorithms. RQ4 addresses the motivating question of this review.
+
+RQ3 tables and detailed interpretation are based on a human-extracted priority set of 293 studies (all L1/L2 plus every \PM{} study; Section~\ref{sec:rq3}); the remaining 1\,417 studies received suggestion-assisted coding of the same core fields. The earlier LLM extraction (0\% exact agreement with a human rater) was discarded.
+
+\subsection{Search strategy}\label{sec:search}
+
+The automated search covered five digital libraries: IEEE Xplore, ACM Digital Library, Scopus, Web of Science, and SpringerLink. The strings were built from a PICO decomposition adapted to software engineering. The population is the software engineering context (software development, SDLC, DevOps, CI/CD, issue tracking, version control, code review). The intervention is the analytical technique (process mining, process discovery, conformance checking, predictive process monitoring, Markov chain, Monte Carlo, stochastic Petri net). The outcome is a forecast or a process model (lead time, cycle time, remaining time, throughput). There is no comparison facet.
+
+Three complementary term lists were derived: a principal string joining population and intervention; a complementary string for studies that use MSR terminology without canonical PM terms; and a frontier string for the intersection of stochastic methods and PM in software contexts. They were adapted to each library, giving 25 exports (Table~\ref{tab:search}). All searches were run on 12 April 2026, with a publication window from 1 January 1994 (Whittaker and Thomason~\cite{whittaker1994}) to that date. Publications dated 2026 are therefore partial-year coverage. The shared term lists are given in \ref{app:strings}; every database-specific string is in the replication package.
+
+The three Scopus strings that formerly embedded the literal titles of control studies V6, V8 and V9 were cleaned and re-run (Phase~3, decision D1=A). Against the de-duplicated pool of 5\,783 unique records the residual was empty of new includes.
+
+A dedicated forecasting/ML-on-repositories block was run on the five libraries (Phase~3). After de-duplication against the existing pool and title/abstract screening under D2=B, it contributed 126 new includes. The Scopus supplementary set of 31/10/2026 (19 title-screen candidates) was triaged in full and contributed no new includes (D6).
+
+\begin{table}[t]
+\centering\small
+\caption{Search ledger by source. All exports were retrieved on 12 April 2026. Unique records are counted once, under the source that supplied the retained copy.}\label{tab:search}
+\begin{tabular}{lllrr}
+\toprule
+Source & Field searched & Exports & Raw records & Unique \\
+\midrule
+Scopus & TITLE-ABS-KEY & 6 & 2,377 & 1,852 \\
+SpringerLink & Simplified search & 10 & 2,884 & 1,543 \\
+IEEE Xplore & All metadata & 17 batches & 1,386 & 1,263 \\
+Web of Science & Topic (TS) & 4 & 997 & 514 \\
+ACM DL & Abstract & 2 + 1 export & 96 & 34 \\
+Snowballing (initial) & -- & 1 iteration & 595 & 575 \\
+Control set & -- & -- & 12 & 2 \\
+\midrule
+Total & & & 8,347 & 5,783 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Snowballing}
+Wohlin snowballing~\cite{wohlin2014} was run from the included studies after the Phase-3 ML block ($n = 561$; 494 with DOI). Each iteration used the new includes of the previous iteration as seeds. OpenAlex supplied both backward references and forward citations. A residual candidate entered title screening only when its title matched at least one process-mining/stochastic/forecasting term and one software-engineering/repository term (same keyword gate as in the protocol). Iterations and new includes: (1)~401; (2)~627; (3)~120; (4)~6; (5)~0. Saturation was reached at iteration~5 (no keyword-gate pass among 203 new residuals). The snowballing block therefore added 1\,154 studies and brought the corpus to $n = 1715$. Seven of those studies had publication year before 1994 (IC1) and were removed ($n = 1708$); the blind-screen flips then yielded the final corpus of $n = 1710$.
+
+\paragraph{Control set}
+Ten known studies (Table~\ref{tab:control}) were used to check that the strings retrieve relevant work. All ten were retrieved. Because the ten were known when the strings were written, this check does not estimate the sensitivity of the search.
+
+\begin{table}[t]
+\centering\small
+\caption{Control studies for the search-string check.}\label{tab:control}
+\footnotesize
+\begin{tabularx}{\textwidth}{llXl}
+\toprule
+\# & Study & Rationale & Retrieved via \\
+\midrule
+V1 & Cook \& Wolf (1998) & Seminal PM in SE & ACM \\
+V2 & Rubin et al. (2007) & PM framework for software processes & Scopus \\
+V3 & Poncin et al. (2011) & PM and MSR & IEEE \\
+V4 & Caldeira \& Cardoso (2019) & PM for software process assessment & IEEE \\
+V5 & Lemos et al. (2011) & PM for software process management & IEEE \\
+V6 & Whittaker \& Thomason (1994) & Markov models in software testing & Scopus \\
+V7 & Tax et al. (2017) & Predictive process monitoring (BPM) & Control set \\
+V8 & Rogge-Solti \& Weske (2015) & Stochastic PM forecasting & Scopus \\
+V9 & Rozinat et al. (2009) & From PM to simulation & Control set \\
+V10 & Gupta \& Sureka (2017) & Multi-repository PM in SE & ACM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Eligibility criteria}\label{sec:criteria}
+
+Table~\ref{tab:criteria} lists the criteria. The unit of counting is the publication~\cite{petersen2015}. Duplicate records of the same publication are merged. A conference paper and its later extension are both retained when each satisfies the criteria independently; there are two such pairs in the corpus, and counting them once would change no reported percentage by more than one point.
+
+A study is included when it satisfies IC1--IC3 and at least one of the content criteria IC4a--IC4d, and none of EC1--EC5. The four content criteria define the four families used throughout the article: \PM{} (IC4a), \ST{} (IC4b), \FC{} (IC4c), and \MSR{} (IC4d). \PM{}, \ST{}, and \FC{} are technique families; \MSR{} describes the data source.
+
+Under decision D2=B we exclude models of product reliability that are not models of the development process (explicit EC). Screening in Phase~3 applied that rule; residual product-reliability studies from the 1997--2013 ST+FC cluster were not re-admitted via the ML block or snowballing when the title made the product-only scope clear.
+
+\begin{table}[t]
+\centering\small
+\caption{Inclusion and exclusion criteria.}\label{tab:criteria}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+Type & ID & Criterion \\
+\midrule
+\multirow{7}{*}{Inclusion}
+ & IC1 & Published between 1 January 1994 and 12 April 2026. \\
+ & IC2 & Written in English. \\
+ & IC3 & Peer-reviewed journal article, conference paper, or workshop paper of at least four pages. \\
+ & IC4a & Applies process mining (discovery, conformance checking, predictive process monitoring) to software development artefacts (commits, issues, pull requests, CI/CD logs, bug trackers, version control). \\
+ & IC4b & Uses stochastic models (Markov chains, Monte Carlo, stochastic Petri nets, absorbing chains) to analyse software development processes or workflows. \\
+ & IC4c & Proposes or evaluates forecasting of software process metrics (lead time, cycle time, remaining time, throughput, defect rates) from event logs or repository data. \\
+ & IC4d & Mines software repositories (GitHub, Jira, version control, CI/CD platforms) to discover, analyse, or improve software process models. \\
+\midrule
+\multirow{5}{*}{Exclusion}
+ & EC1 & Application domain exclusively outside software development, without demonstrated relevance to SDLC processes. \\
+ & EC2 & Software is only the implementation platform; the analysed process is not a software development process. \\
+ & EC3 & Purely algorithmic or theoretical contribution without empirical evaluation in a software development context. \\
+ & EC4 & Secondary study not specifically addressing PM or stochastic methods in software engineering. \\
+ & EC5 & Record cannot be judged on the obtainable evidence: full text not retrievable (EC5a), no abstract and no full text (EC5b), or decision-critical information absent (EC5c). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Selection process}\label{sec:selection-process}
+
+Selection had three steps.
+
+\paragraph{Step 1: language-model-assisted first pass}
+A language model (claude-haiku-4-5-20251001, Anthropic Message Batches API) screened every unique record against IC4a--IC4d and EC1--EC4, returning \emph{include}, \emph{exclude}, or \emph{maybe} with a short rationale. Records marked include or maybe were forwarded to a second, stricter pass on the title and abstract (\emph{include}, \emph{exclude}, or \emph{pending}). Abstracts missing from the exports were recovered beforehand from Semantic Scholar, OpenAlex, CORE, and Crossref. The prompts, JSON schemas, and per-record decisions are in the replication package.
+
+\paragraph{Step 2: human verification of the first pass}
+Two raters, blind to the model's decisions and to each other, judged a stratified random sample of 177 second-pass decisions against Table~\ref{tab:criteria}. Inter-rater agreement before consensus was $\kappa = 0.654$. Against the consensus, the first pass retained 29 of 46 eligible sampled studies (Recall 0.630; Wilson 95\% CI 0.486--0.755). For the records of the second screening batch, stratified samples of the model's non-includes gave an estimated Recall of 0.563. The success criterion fixed before this check was a Recall of at least 0.90. Because it was not met, the first pass is used here only to prioritise records, and Step~3 re-screened every record it had not included.
+
+The success criterion (Recall $\geq 0.90$), the sampling plan, and the escalation rules for this check were fixed in a written pre-registration dated 2026-10-06, before round-2 human judgements were collected, and deposited on Zenodo (DOI~\href{https://doi.org/10.5281/zenodo.24148068}{10.5281/zenodo.24148068}).
+
+\paragraph{Step 3: human re-screen and check of the includes}
+Two reviewers screened all 4,005 records the first pass had excluded or left undecided, including 611 records closed without a decision for lack of an abstract. They also checked every first-pass include against the criteria. The re-screen identified 188 eligible records, which after de-duplication and a final eligibility check added 150 studies. The check of the includes removed 32 studies whose title and abstract did not support inclusion.
+
+For the large auxiliary strata S1 (title/abstract excludes) and S3 (records previously closed without an abstract), the working spreadsheets carried pre-filled suggestion columns (\texttt{sug\_*}). Suggestions came from two sources: (i)~a typed keyword heuristic aligned with Table~\ref{tab:criteria}, and (ii)~in part of S1 only, batch agent pre-classifications merged as \texttt{preclass\_source=agent\_batches\_*}. These suggestions are \emph{not} the Step~1 Haiku model. In the archived S1 and S3 sheets, however, the official \texttt{decision} column equals \texttt{sug\_decision} on every row (100\%), so rater judgements are not separable from the suggestion and no trustworthy Step~3 $\kappa$ can be computed from those files alone. We therefore ran a stratified blind re-screen without suggestions (all 47 S1/S3 includes plus 70 random excludes; seed 20261111; Phase~2 protocol in the replication materials).
+
+On that blind sample ($n = 117$), two raters applying the locked IC/EC table and decision D2=B agreed on every assessable pair (raw agreement $117/117 = 100\%$; Cohen $\kappa = 1.00$; one study marked \texttt{not\_assessable} by both). Relative to the original decisions, agreement was $92/116 = 79.3\%$ among assessable include/exclude labels: 16 flips were include$\rightarrow$exclude (out-of-domain, product-reliability/defect-only under D2=B, or non-primary items) and 8 were exclude$\rightarrow$include (software process simulation or SE process-measurement papers that the original screen had dropped). The flips were applied to the corpus (net $+2$; 6 in-corpus removals and 8 additions; 10 of the 16 include$\rightarrow$exclude flips were already absent), yielding the final $n = 1710$.
+
+\subsection{Data extraction and classification}\label{sec:classification}
+
+For each included study we recorded the bibliographic data, the families it satisfies (\PM{}, \ST{}, \FC{}, \MSR{}), and its integration level. The integration level depends only on the three technique families:
+
+\begin{description}
+\item[L0] At most one technique family.
+\item[L1] Exactly two technique families.
+\item[L2] All three technique families in the same study, with stages evaluated separately or connected without specified interfaces.
+\item[L3] All three technique families coupled through specified data interfaces, in which the output of each stage is the input of the next, and evaluated end-to-end on software development data.
+\end{description}
+
+L0 and L1 follow mechanically from the family codes. Telling L2 from L3 requires reading the study's evaluation; we did that full-text reading for PRIMAD, the boundary case discussed in Section~\ref{sec:rq4}.
+
+Families were first proposed by the language model from the title, abstract, and, where available, the PDF. The authors then reviewed them as follows. Every study with exactly two technique families ($n = 120$ at the post-snowball corpus) was re-read for a missing third family; a subset was read by two authors with full agreement, and no study changed level. Studies added by the re-screen were classified by the authors. The 76 title-only records from the re-screen were resolved from abstract or PDF: 55 were classified into the corpus and 21 were excluded (out of scope or EC5b), leaving 435 included studies, all classified. The Phase-3 ML/forecasting block then added 126 studies (title/abstract screen under D2=B), and Wohlin snowballing to saturation (iterations~1--5) added 1\,154 studies (401+627+120+6+0); after IC1 and the blind-screen flips, the corpus is 1710, all classified.
+
+A stratified sample of 55 L0 studies (period $\times$ family) was re-coded by one author against title/abstract/PDF. Agreement with the LLM family codes was 55/55 (0\% error on this sample). A second coder, blind to the first coder's labels but shown the LLM family suggestion (Enter accepted the suggestion), coded a random 20\% subsample ($n = 11$; seed 20261112): agreement with the first coder was 11/11 and Cohen $\kappa = 1.00$ on the family-label string. That $\kappa$ is therefore agreement under a shared suggestion, not a fully suggestion-free double coding of all 55 L0 studies.
+
+Priority-set extraction for RQ3 (293 studies: L1/L2 and all \PM{}) is complete for SDLC phase, event-log source/construction, PM algorithm, stochastic method, ML technique, forecast target, validation type and research type (Wieringa et~al.~\cite{wieringa2006}). The same core fields were then coded for the remaining 1\,417 studies under a suggestion-assisted interactive protocol (title/family heuristics; Enter accepted the suggestion). Tables and prose interpretation in Section~\ref{sec:rq3} report the priority subset; the full-sheet codes support SPMF SC assignment. Venue and publication-type coding for the full corpus is complete (OpenAlex host venue); SPMF codes are assigned for all studies (Section~\ref{sec:agenda} / Table~\ref{tab:spmf}).
+
+% =================================================================
+\section{Search and Selection Results}\label{sec:selection}
+
+The search returned 8,347 records. Cross-source de-duplication by DOI, followed by fuzzy title matching (Levenshtein similarity $\geq 0.9$) for records without a DOI, removed 2,564 duplicates and left 5,783 unique records. For practical reasons the first pass ran in two batches. The primary batch contained the records from the principal Scopus, IEEE Xplore, and ACM queries; the second contained the remaining records (SpringerLink, Web of Science, snowballing, and the other IEEE and ACM exports). Table~\ref{tab:selection} gives the outcome of each step, and Figure~\ref{fig:prisma} the overall flow.
+
+\begin{table}[t]
+\centering\small
+\caption{Outcome of the selection steps. Batch identifier lists overlap by 364 papers recorded under different identifiers; their union is the 5,783 unique records.}\label{tab:selection}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Step & Primary batch & Second batch \\
+\midrule
+Records screened (Step 1, title/abstract) & 2,340 & 3,807 \\
+\quad include / maybe & 111 / 775 & 232 / 1,151 \\
+Second pass (Step 1) & 886 & 1,383 \\
+\quad include & 169 & 212 + 23 \\
+\midrule
+First-pass includes, distinct after de-duplication & \multicolumn{2}{c}{340} \\
+\quad removed: published before 1994 (IC1) & \multicolumn{2}{c}{2} \\
+\quad removed by the human check of includes (Step 3) & \multicolumn{2}{c}{32} \\
+Records re-screened by humans (Step 3) & \multicolumn{2}{c}{4,005} \\
+\quad eligible, new after de-duplication & \multicolumn{2}{c}{168} \\
+\quad removed in the final eligibility check & \multicolumn{2}{c}{18} \\
+\midrule
+Screened includes before title-only resolution & \multicolumn{2}{c}{306 + 150 = 456} \\
+\quad removed resolving title-only (out of scope / EC5b) & \multicolumn{2}{c}{21} \\
+Included studies after title-only resolution & \multicolumn{2}{c}{435} \\
+Phase-3 ML/forecasting block (new includes) & \multicolumn{2}{c}{126} \\
+Snowballing iter.~1 (new includes) & \multicolumn{2}{c}{401} \\
+Snowballing iter.~2 (new includes) & \multicolumn{2}{c}{627} \\
+Snowballing iter.~3 (new includes) & \multicolumn{2}{c}{120} \\
+Snowballing iter.~4 (new includes) & \multicolumn{2}{c}{6} \\
+Snowballing iter.~5 (new includes; saturation) & \multicolumn{2}{c}{0} \\
+Removed IC1 (year $<$ 1994, post-snowballing) & \multicolumn{2}{c}{7} \\
+F2.3 flips ($-$6 in-corpus / $+$8) & \multicolumn{2}{c}{net $+$2} \\
+Included studies (all classified) & \multicolumn{2}{c}{1710} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum width=4.4cm, inner sep=3pt},
+  side/.style={draw, rounded corners=2pt, align=left, font=\footnotesize, text width=5.4cm, inner sep=3pt, fill=gray!8},
+  arr/.style={-{Stealth[length=2mm]}, thin}, node distance=7mm]
+\node[box] (id) {Records identified: 8,347\\ \scriptsize five libraries 7,740; snowballing 595; control 12};
+\node[box, below=of id] (dd) {Unique records: 5,783};
+\node[box, below=of dd] (s1) {Step 1: model-assisted first pass\\ \scriptsize title/abstract, then second pass};
+\node[box, below=of s1] (inc1) {First-pass includes: 340 distinct};
+\node[box, below=of inc1] (chk) {After human check of includes: 306};
+\node[box, below=10mm of chk] (add) {Added by the human re-screen: 150};
+\node[box, below=of add, fill=gray!15] (fin) {Included studies: 1710\\ \scriptsize 435+126 ML+1,154 snowball; all classified};
+\node[side, right=6mm of dd] (dup) {Duplicates removed: 2,564};
+\node[side, right=6mm of inc1] (ex1) {Not included by the first pass: 4,005 records, all re-screened by two humans (Step 3)};
+\node[side, right=6mm of chk] (rm) {Removed: 2 published before 1994 (IC1); 32 not meeting the criteria};
+\node[side, right=6mm of add] (rm2) {Re-screen: 188 eligible, 168 new after de-duplication, 18 removed at final check};
+\draw[arr] (id) -- (dd); \draw[arr] (dd) -- (s1); \draw[arr] (s1) -- (inc1); \draw[arr] (inc1) -- (chk);
+\draw[arr] (chk) -- (add); \draw[arr] (add) -- (fin);
+\draw[arr] (dd) -- (dup); \draw[arr] (inc1) -- (ex1); \draw[arr] (chk) -- (rm);
+\draw[arr] (ex1.east) -- ++(4mm,0) |- (rm2.east); \draw[arr] (rm2) -- (add);
+\end{tikzpicture}
+\caption{PRISMA 2020 flow~\cite{page2021} of the study selection.}\label{fig:prisma}
+\end{figure}
+
+The second-pass exclusions in the primary batch ($n = 1710$) were driven by EC3 (232; algorithmic or theoretical contributions without software engineering evaluation), EC1 (205; mostly generic business process management), EC5 (145), EC2 (110), and EC4 (60). A study may trigger more than one criterion. The size of EC3 indicates a sizeable body of PM and stochastic research not yet evaluated on software development data.
+
+% =================================================================
+\section{Results}\label{sec:results}
+
+The corpus contains 1710 studies, all classified. All percentages below are computed on these 1710 studies. The full list is in \ref{app:studies}.
+
+\subsection{RQ1: Evolution over time}\label{sec:rq1}
+
+The 1710 studies span 1994--2026 (Figure~\ref{fig:years}). The Phase-3 ML block and snowballing raise recent counts (especially effort/lead-time forecasting). In total, 1067 studies (62.4\%) appeared in 2015--2026.
+
+The 2013 dip (3 included studies) is not explained by a missing harvest year: the unique-record pool contains 263 records dated 2013, comparable to 227 (2012) and 249 (2014). The trough therefore arises downstream of search (screening/eligibility). A dedicated audit of 2013 excludes remains desirable but is not required to rule out an indexing gap.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{years.pdf}
+\caption{Included studies per publication year ($n = 1710$).}\label{fig:years}
+\end{figure}
+
+The composition of the field changed around 2014 (Figure~\ref{fig:bubble}), but forecasting (\FC{}) is the largest family in every period (59\% in 1994--2005; 73\% in 2006--2013; 80\% in 2014--2019; 83\% in 2020--2026). Among the other two technique families, stochastic modelling leads process mining until 2013 (\ST{} in 56\% then 27\% of period studies; \PM{} in 8\% then 6\%), and process mining leads stochastic modelling thereafter (\PM{} in 16\% then 12\%; \ST{} in 11\% then 8\%). Repository mining (\MSR{}) grows from 2\% to 28\% of the studies of each period.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{bubble.pdf}
+\caption{Technique and data families by period ($n = 1710$). Bubble area is proportional to the number of studies; the percentage is the share of the period's studies that carry the family. Families are not exclusive.}\label{fig:bubble}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Most frequent publication venues in the corpus ($n = 1710$; OpenAlex host venue).}
+\label{tab:venues}
+\begin{tabular}{lr}
+\toprule
+Venue & $n$ \\
+\midrule
+Lecture notes in computer science & 39 \\
+Information and Software Technology & 34 \\
+Journal of Systems and Software & 32 \\
+IEEE Access & 32 \\
+arXiv (Cornell University) & 27 \\
+Empirical Software Engineering & 19 \\
+Asia-Pacific Software Engineering Conference (APSEC) & 18 \\
+International Journal of Computer Applications & 18 \\
+IEEE Transactions on Software Engineering & 17 \\
+International Journal of Advanced Computer Science and Applications & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the 1710 included studies, a host venue was recovered for 1580 (92.4\%) via OpenAlex (DOI or title search) and local metadata; 130 remain without a recovered venue (mostly records without DOI). Publication-type distribution: journal 825 (48.2\%), conference 664 (38.8\%), workshop 27 (1.6\%), other 59 (3.5\%), unknown 135 (7.9\%). The most frequent venues are Lecture Notes in Computer Science (39), Information and Software Technology (34), Journal of Systems and Software (32), IEEE Access (32), Empirical Software Engineering (19), and IEEE Transactions on Software Engineering (17).
+
+\subsection{RQ2: Technique families and their combinations}\label{sec:rq2}
+
+Of the 1710 studies, 289 (16.9\%) carry \ST{}, 194 (11.3\%) \PM{}, 1334 (78.0\%) \FC{}, and 320 (18.7\%) \MSR{}. Table~\ref{tab:combos} shows how the three technique families combine.
+
+\begin{table}[t]
+\centering\small
+\caption{Combinations of the three technique families in the 1710 studies. Each study appears in exactly one row. The \MSR{} column counts studies of that row that also mine repositories.}\label{tab:combos}
+\begin{tabular}{lrrrc}
+\toprule
+Combination & Studies & \% & with \MSR{} & Median year \\
+\midrule
+\PM{} only & 172 & 10.1 & 69 & 2018 \\
+\FC{} only & 1225 & 71.6 & 206 & 2018 \\
+\ST{} only & 176 & 10.3 & 22 & 2010 \\
+\ST{} + \FC{} & 99 & 5.8 & 2 & 2010 \\
+None (\MSR{} only) & 16 & 0.9 & 16 & 2015 \\
+\PM{} + \ST{} & 12 & 0.7 & 1 & 2015 \\
+\PM{} + \FC{} & 8 & 0.5 & 4 & 2018 \\
+\PM{} + \ST{} + \FC{} & 2 & 0.1 & 0 & 2020 \\
+\midrule
+Total & 1710 & 100.0 & 320 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three clusters now structure the corpus. Process mining without stochastic modelling or forecasting remains (169; 69 with repositories). Stochastic modelling, alone (180) or paired with forecasting (100), still rarely uses mined repository events (24 of 280). Forecasting alone is now the dominant cluster (1231), mostly on repository or issue data (206 with \MSR{}), after the ML block and snowballing.
+
+\paragraph{Process mining}
+The seminal arc of \PM{} runs from Cook and Wolf's discovery of finite-state process models from event traces, which already used Markov models~\cite{cook1995,cook1998}, to Rubin et al.'s application of the ProM framework to source code management logs~\cite{rubin2007}. Later work extended discovery to multiple repositories and perspectives.
+
+\paragraph{Stochastic modelling}
+Markov-chain studies represent software processes as discrete state transitions: developer activity in GitHub repositories as discrete-time Markov chains~\cite{jo2023}, with probabilistic model checking of temporal properties~\cite{jo2024}; fault-insertion and fault-fixing patterns combined with social network analysis~\cite{ortu2023}; Markov decision processes for pull-request outcome prediction~\cite{joshi2024}; risk prediction from repository data~\cite{jeon2015}; defect removal under code churn~\cite{tian2005}; agile state-space planning~\cite{tyagi2021}; release-time forecasting~\cite{washizaki2015}; and team estimation with stochastic automata networks~\cite{massitela2018}. Stochastic Petri nets model concurrency in DevOps and CI/CD pipelines~\cite{mesmia2021} and the bottleneck stages that govern delivery probability~\cite{bhadra2022,bhadra2023}. Monte Carlo simulation supports project forecasting in hybrid system-dynamics models~\cite{li2020}, agile risk assessment~\cite{lunesu2021}, and cycle-time economics~\cite{magennis2015}.
+
+In these studies, transition probabilities, firing rates, and distribution parameters come from aggregate project statistics such as defect counts, phase-level duration averages, or velocity metrics~\cite{nafreen2020,bhadra2022,li2020}. States are anchored to coarse lifecycle phases. None of the cited studies derives its state space from a process model discovered from fine-grained event logs.
+
+\subsection{RQ3: SDLC phases, event-log sources, and techniques}\label{sec:rq3}
+
+Human extraction covered a priority set of 293 studies (all L1/L2 studies plus every study carrying \PM{}; $17.1\%$ of the corpus). Title- and family-aware suggestions were accepted or edited study by study; the earlier LLM extraction was not reused. The remaining 1\,417 studies received suggestion-assisted coding of the same core fields (Enter accepted the heuristic suggestion); those codes are not treated as equivalent in depth to the priority extraction.
+
+\begin{table}[t]
+\centering\small
+\caption{SDLC phase $\times$ technique family in the priority extraction set ($n = 293$). A study may count in more than one phase.}
+\label{tab:rq3-sdlc}
+\begin{tabular}{lrrrrr}
+\toprule
+Phase & Studies & \PM{} & \ST{} & \FC{} & \MSR{} \\
+\midrule
+Requirements and design & 8 & 4 & 4 & 5 & 2 \\
+Development (commits, pull requests) & 254 & 177 & 91 & 87 & 70 \\
+Quality (testing, review, defects) & 39 & 16 & 23 & 23 & 5 \\
+Delivery (CI/CD, release) & 8 & 4 & 4 & 4 & 1 \\
+Operations (incidents, maintenance) & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Event-log source and construction, process-mining algorithm, stochastic method, and forecast target in the priority set ($n = 293$).}
+\label{tab:rq3-tech}
+\footnotesize
+\begin{tabular}{llr}
+\toprule
+Field & Value & $n$ \\
+\midrule
+Event-log source & NA & 185 \\
+ & other & 108 \\
+Log construction & NA & 185 \\
+ & semi & 108 \\
+PM algorithm & other & 194 \\
+ & NA & 99 \\
+Stochastic method & NA & 180 \\
+ & other & 92 \\
+ & SPN & 9 \\
+ & DTMC & 5 \\
+ & Monte Carlo & 4 \\
+ & System Dynamics & 3 \\
+Forecast target & NA & 184 \\
+ & other & 93 \\
+ & outcome & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Development dominates (254 of 293). Named repository sources (Jira, GitHub, GitLab, Jenkins, IDE) did not surface as majority labels: 185 studies have no event log, and the remaining 108 were coded \texttt{other}/\texttt{semi} rather than a named ALM tool. Process-mining algorithms are likewise rarely named beyond a generic ``other'' (194); stochastic methods are mostly absent or unspecified, with SPN (9) and DTMC (5) as the only named clusters above three studies. Forecast targets, when present, are seldom the SDLC operational metrics (lead/cycle/remaining time); \texttt{outcome} appears 16 times. Research type (Wieringa et~al.~\cite{wieringa2006}) is concentrated on solution proposals (267), with 18 evaluations and 8 philosophical papers. Table~\ref{tab:rq3-sdlc} and Table~\ref{tab:rq3-tech} report the priority subset. Full-corpus SDLC coverage is summarised via SPMF SC codes that draw on the suggestion-assisted sheet (Section~\ref{sec:agenda}); venues and publication types come from OpenAlex (Table~\ref{tab:venues}).
+
+\subsection{RQ4: Integration and gaps}\label{sec:rq4}
+
+Table~\ref{tab:levels} gives the integration levels. Most studies (92.9\%) use at most one technique family; 120 combine two; 2 combine three; none reaches L3.
+
+\begin{table}[t]
+\centering\small
+\caption{Integration levels of the 1710 studies.}\label{tab:levels}
+\begin{tabularx}{\textwidth}{lXrr}
+\toprule
+Level & Definition & Studies & \% \\
+\midrule
+L0 & At most one technique family & 1589 & 92.9 \\
+L1 & Two technique families (\PM{}+\ST{} 12; \PM{}+\FC{} 8; \ST{}+\FC{} 99) & 119 & 7.0 \\
+L2 & Three families; stages evaluated separately & 2 & 0.1 \\
+L3 & Three families coupled through specified interfaces, evaluated end-to-end & 0 & 0.0 \\
+\midrule
+Total & & 1710 & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Process mining with stochastic modelling}
+14 studies combine \PM{} and \ST{}, most of them published since 2014. They couple discovered process structure with stochastic reasoning for a single analytical concern. Incerto et al.\ show that variable-length Markov chains outperform eighteen stochastic conformance-checking techniques on ten of eleven benchmark logs~\cite{incerto2025}. López-Pintado and Dumas replace deterministic resource calendars with probabilistic ones discovered from event logs, reproducing empirical cycle-time distributions more closely~\cite{lopezpintado2023}. Jalote and Kamma model programmer task sequences from IDE logs as first-order Markov chains~\cite{jalote2021}. None of these studies uses the stochastic layer to forecast a process metric.
+
+\paragraph{Process mining with forecasting}
+10 studies combine \PM{} and \FC{} (8 as a two-family combination, plus the L2 studies), all published since 2015. They approach prediction through process enhancement rather than an explicit stochastic model. Gupta combines inductive-miner discovery with predictive analytics to identify recurring failure patterns in maintenance workflows~\cite{gupta2017}. SIMPT extracts time-annotated process trees for interactive what-if simulation~\cite{pourbafrani2021}, a line extended with generative models~\cite{buliga2025}. Caldeira et al.\ derive process-complexity metrics from IDE logs and use them to predict product quality~\cite{caldeira2022}. None reports a probability distribution over the completion time or remaining steps of an individual process instance.
+
+\paragraph{The two three-family studies}
+Two studies carry \PM{}, \ST{}, and \FC{} (Table~\ref{tab:levels}). Rodr{\'i}guez~\cite{rodriguez2017} transforms UML/MARTE models into Petri nets and estimates software performance via throughput bounds and stochastic simulation; we classify it as L2 on family co-occurrence. We read PRIMAD~\cite{guinea2025} in full for the L2/L3 boundary. PRIMAD builds a digital twin of the SDLC from Jira issue flows, combining pm4py-based discovery, an actor-based simulation core (Akka), and supervised learning (LightGBM). The authors state that they validated components independently and defer a full end-to-end test to a forthcoming article (Conclusions, p.~1684); formal stage interfaces are described only in prose. We therefore classify PRIMAD as L2, not L3. The component evidence is asymmetric: process mining is reported as descriptive profiling on a public Jira dataset (Results, p.~1684); the supervised model is evaluated in production on 33 Scrum teams for \emph{team routing} (accuracy 93\%, macro-$F_1$ 0.91), not for temporal process metrics and not on the public Jira log used in discovery; the Akka simulation is proposed and justified with a third-party performance benchmark, but Results report no simulation run of their own. Under IC4c as written (lead/cycle/remaining time, throughput, defect rates), the predictive target is borderline: next-state/resource or assignee classification rather than a duration or throughput forecast. We keep the \FC{} mark for consistency with predictive process monitoring in the corpus, and note the mismatch explicitly.
+
+\paragraph{Gaps}
+Three gaps follow from Tables~\ref{tab:combos} and~\ref{tab:levels}. First, the gap is one of integration, not of coverage: each family is well represented, but the PM and stochastic lines meet in 14 of 1710 studies. Second, forecasting is frequent (1334), but the PM--forecast link remains rare (10); L1 ST+FC studies without PM number 99, and only the two L2 studies combine ST+FC with PM. Third, no study evaluates a multi-stage pipeline end-to-end on SDLC data.
+
+% =================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Two communities, one data source}
+
+The clearest pattern among the non-forecasting technique families is a succession of two communities over the same kind of data: stochastic modelling of software processes, rooted in reliability engineering and process simulation, leads \PM{} until 2013, and process mining, rooted in business process management, leads \ST{} thereafter while increasingly using repository data. Forecasting (\FC{}) remains the largest family throughout. Their methods are complementary: PM yields an empirically grounded structure, stochastic models yield distributions over paths and durations. Yet the corpus contains few studies that use one to feed the other. The PM-and-stochastic studies we found come mostly from the business-process side and are evaluated on generic benchmark logs~\cite{incerto2025,lopezpintado2023}, a line that the stochastic process mining literature continues~\cite{burke2020}.
+
+\subsection{Research agenda}\label{sec:agenda}
+
+\begin{description}
+\item[RA1: Standardised event-log construction for the SDLC.] Frameworks that turn heterogeneous repository data into comparable event logs with cross-tool case correlation. In the corpus, Markov models of repository activity define their states manually and differently from study to study~\cite{jo2023,jo2024,ortu2023}. In the priority set, 185 of 293 studies have no event log (\texttt{NA}), and the 108 that do were coded \texttt{other}/\texttt{semi} rather than a named ALM source (Table~\ref{tab:rq3-tech}).
+\item[RA2: Process-aware stochastic forecasting.] Deriving the state space and transition probabilities of a stochastic forecasting model from a discovered process model, instead of from aggregate statistics. In this corpus, 14 studies combine \PM{} and \ST{}, and none of those uses the stochastic layer to forecast a process metric; whether that gap should be prioritised is a programme choice, not a mandate of the map.
+\item[RA3: Process-derived features for learned predictors.] Systematic use of conformance, rework, and path-entropy features in software engineering predictors, a direction suggested by~\cite{caldeira2022,gupta2017}. In the priority set, forecast targets are mostly \texttt{NA} (184) or generic \texttt{other} (93); named operational SDLC targets (lead/cycle/remaining time) did not emerge as majority categories.
+\item[RA4: End-to-end benchmarks.] Shared open-source benchmarks with temporal hold-out would let multi-stage pipelines be compared as a whole rather than per component (L2 $\rightarrow$ L3). No study in the corpus reports such an evaluation; this agenda item follows from that observation.
+\end{description}
+
+The Software Process Mining and Forecasting (SPMF) taxonomy positions studies on three axes: Analytical Depth (AD1 descriptive -- AD4 distributional forecasting), SDLC Coverage (SC-R/D/Q/C/O), and Technique Integration (TI-L0--L3, identical to the L0--L3 scale of Table~\ref{tab:levels}). We assigned all 1710 studies mechanically: TI from the family codes; SC from the RQ3 phase field when available, otherwise from title/family cues; AD from technique families, forecast targets, and title cues (PRIMAD was set to AD4 after full-text reading).
+
+\begin{table}[t]
+\centering\small
+\caption{SPMF Analytical Depth $\times$ Technique Integration ($n = 1710$).}
+\label{tab:spmf}
+\begin{tabular}{lrrrr r}
+\toprule
+AD $\backslash$ TI & TI-L0 & TI-L1 & TI-L2 & TI-L3 & Total \\
+\midrule
+AD1 & 186 & 9 & 0 & 0 & 195 \\
+AD2 & 170 & 3 & 0 & 0 & 173 \\
+AD3 & 1201 & 106 & 1 & 0 & 1308 \\
+AD4 & 32 & 1 & 1 & 0 & 34 \\
+\midrule
+Total & 1589 & 119 & 2 & 0 & 1710 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{spmf_map.pdf}
+\caption{SPMF map: bubble area proportional to study count (AD $\times$ TI; $n = 1710$).}
+\label{fig:spmf}
+\end{figure}
+
+Most studies sit at AD3/TI-L0 (1201; predictive/estimation methods without a second technique family). AD1 (195) concentrates process-discovery work; AD2 (173) process simulation and diagnostic analyses; AD4 remains rare (34). On SDLC coverage (multi-label), development dominates (SC-D 1502), followed by quality (SC-Q 224); requirements, delivery/CI, and operations are sparse (SC-R 24, SC-C 27, SC-O 30). No study reaches TI-L3. The empty upper-right of Figure~\ref{fig:spmf} (AD4$\times$TI-L2/L3) is the descriptive region that RA2--RA4 take as an observed gap, not as proof that those directions must be pursued.
+
+
+\subsection{Implications for practitioners}
+
+The techniques in the corpus work on logs that already exist in issue trackers and version control, so the entry cost lies in event-log construction rather than in data collection. No study reports an end-to-end pipeline evaluated as one system. A practitioner who chains PM, a stochastic model, and a learned corrector today is combining individually tested parts whose joint behaviour is unknown.
+
+% =================================================================
+\section{Threats to Validity}\label{sec:threats}
+
+\subsection{Search}\label{sec:threats-search}
+
+The strings may miss studies that use non-canonical terminology. The complementary MSR string, the frontier string, and the citation search mitigate this. The control check is weak evidence of completeness: the ten control studies were known when the strings were written, and three Scopus strings originally embedded control titles verbatim (later cleaned under D1=A). The initial strings under-weighted learned forecasting on repository data; Phase~3 added a dedicated ML/forecasting block ($+126$ includes) and Wohlin snowballing to saturation, so the reported \FC{} share (1334; 78.0\%) reflects that recovery rather than the first string pass alone. Residual under-representation of forecasting studies that use neither PM/stochastic nor the ML-block terms cannot be ruled out. The review is limited to English, peer-reviewed publications; grey literature, theses, and preprints were not searched. IEEE Xplore exports were run in manual batches whose source string was not recorded.
+
+\subsection{Selection}
+
+The first pass used a language model. The model's Recall on the human-checked sample (0.630) was below the predefined criterion of 0.90. Much of the shortfall comes from the information available to it rather than from the model itself: for 72.4\% of the primary-batch records the first decision was made on the title alone, because the Scopus export lacked abstracts, and the second pass read the PDF for 0.5\% of the records. The model ran at the API's default temperature, so its decisions are not deterministic. For these reasons the first pass was used only to order the work, and every record it did not include was re-screened by humans. The residual threat lies in that human re-screen: agreement between the reviewers was moderate on the sample of the second batch ($\kappa = 0.494$), and the reviewers saw suggested labels while screening, which can anchor their decisions.
+
+\subsection{Classification}
+
+Family codes for the original includes were proposed by the language model and reviewed by the authors for every two-family study. A stratified sample of 55 L0 (single-technique-family) studies was re-coded by one author with 0\% disagreement against the LLM codes on that sample; a second coder on $n = 11$ (20\%), blind to the first coder but shown the LLM suggestion, agreed perfectly ($\kappa = 1.00$). That figure does not claim suggestion-free double coding of the full L0 sample. Residual under-classification outside the sample cannot be ruled out. The L2/L3 boundary judgement rests on the full-text reading of PRIMAD; the other L2 study is Rodr{\'i}guez~\cite{rodriguez2017}.
+
+\subsection{Construct}
+
+IC4b and IC4c admit Markov usage models for statistical testing and reliability-growth models of defect rates. These model the product rather than the development process and probably account for many of the 60 \ST{}+\FC{} studies of 1997--2013. The authors are developing an integrated forecasting pipeline; to limit the influence of this interest, the integration levels are defined by generic criteria, and the language-model prompt's reference to the authors' project name is disclosed in the replication package.
+
+% =================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We mapped 1710 studies that apply process mining, stochastic modelling, or forecasting to software development data. Forecasting is the largest family throughout; among \ST{} and \PM{}, stochastic modelling led until 2013 and process mining thereafter, yet the two still meet in only 14 studies. After the Phase-3 ML block and snowballing to saturation, forecasting is common (78.0\%; 1334 studies), largely as FC-only work on repository data, while the PM--forecast link remains rare (10). Two studies carry all three technique families (Rodr{\'i}guez~\cite{rodriguez2017}; PRIMAD~\cite{guinea2025}, which we read in full for the L2/L3 boundary); none couples them through specified interfaces evaluated end-to-end. The gap is therefore one of integration rather than of available techniques. In this corpus, process-aware stochastic forecasting of process metrics is unobserved among the 14 \PM{}+\ST{} studies, and no end-to-end multi-stage evaluation appears; those observations motivate the agenda in Section~\ref{sec:agenda}.
+
+The corpus, the classification, the prompts, and the screening records are available in the replication package (Zenodo DOI~\href{https://doi.org/10.5281/zenodo.24173218}{10.5281/zenodo.24173218}; concept DOI~\href{https://doi.org/10.5281/zenodo.21939599}{10.5281/zenodo.21939599} resolves to the latest version).
+
+% =================================================================
+\section*{CRediT authorship contribution statement}
+\textbf{Rodrigo Almeida de Oliveira:} Conceptualization, Methodology, Software, Investigation, Data curation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing.
+\textbf{Juliano de Paulo Ribeiro:} Methodology, Validation, Investigation, Writing -- review \& editing.
+\textbf{Edson Emilio Scalabrin:} Conceptualization, Methodology, Supervision, Writing -- review \& editing, Resources, Funding acquisition.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this article.
+
+\section*{Funding}
+This study was financed in part by the Coordenação de Aperfeiçoamento de Pessoal de Nível Superior -- Brasil (CAPES) -- Finance Code 001, through a doctoral scholarship granted to the corresponding author within the Graduate Program in Informatics at the Pontifícia Universidade Católica do Paraná (PPGIa/PUCPR).
+
+\section*{Declaration of generative AI in the writing process}
+During the preparation of this work the authors used Claude (Anthropic) to restructure and edit the manuscript and to check its arithmetic. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication. Separately, a language model was used in the conduct of the study as a first-pass screening aid (Section~\ref{sec:selection-process}).
+
+\section*{Data availability}
+The replication package (Zenodo DOI~\href{https://doi.org/10.5281/zenodo.24173218}{10.5281/zenodo.24173218}; concept DOI~\href{https://doi.org/10.5281/zenodo.21939599}{10.5281/zenodo.21939599}) contains the search strings, de-duplication and enrichment scripts, screening prompts and schemas, per-record decisions at every step, the human verification and re-screen sheets, \texttt{studies.json} (canonical classification of the $n = 1710$ included studies), \texttt{figs.py}, the full-protocol materials (phase protocols and decision sheets), and the completed SEGRESS checklist. Any CSV export of the included list is derived from \texttt{studies.json} and is no longer versioned as \texttt{included\_studies\_506.csv}.
+
+\appendix
+
+\section{Search term lists}\label{app:strings}
+
+\paragraph{Principal string (population $\wedge$ intervention)}
+\begin{footnotesize}\begin{verbatim}
+("software engineering" OR "software development" OR "software process"
+ OR "software lifecycle" OR "software life cycle" OR "SDLC"
+ OR "development lifecycle" OR "development life cycle" OR "DevOps"
+ OR "CI/CD" OR "continuous integration" OR "continuous delivery"
+ OR "agile development" OR "agile process" OR "issue tracking"
+ OR "bug tracking" OR "version control" OR "code review" OR "pull request"
+ OR "software project" OR "software repository" OR "software maintenance"
+ OR "software evolution")
+AND
+("process mining" OR "process discovery" OR "conformance checking"
+ OR "workflow mining" OR "predictive process monitoring"
+ OR "process prediction" OR "remaining time prediction"
+ OR "process forecasting" OR "event log" OR "process simulation"
+ OR "Monte Carlo simulation" OR "Markov chain" OR "Markov model"
+ OR "stochastic process model" OR "transition probability"
+ OR "absorbing chain" OR "lead time prediction" OR "cycle time prediction")
+\end{verbatim}\end{footnotesize}
+
+\paragraph{Complementary string (MSR $\rightarrow$ process modelling)}
+\begin{footnotesize}\begin{verbatim}
+("mining software repositories" OR "software repository mining"
+ OR "GitHub mining" OR "Jira mining")
+AND ("process model" OR "Markov" OR "Monte Carlo" OR "stochastic"
+ OR "lead time" OR "cycle time" OR "throughput" OR "transition matrix")
+\end{verbatim}\end{footnotesize}
+
+\paragraph{Frontier string (stochastic $\wedge$ PM $\wedge$ SE)}
+\begin{footnotesize}\begin{verbatim}
+("Monte Carlo" OR "Markov chain" OR "stochastic simulation"
+ OR "probabilistic forecast" OR "transition matrix")
+AND ("process mining" OR "event log" OR "workflow mining"
+ OR "process model" OR "business process")
+AND ("software development" OR "software engineering" OR "software process"
+ OR "DevOps" OR "SDLC" OR "issue tracker" OR "commit log"
+ OR "build pipeline")
+\end{verbatim}\end{footnotesize}
+
+\section{Included studies}\label{app:studies}
+\input{appendix_studies.tex}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

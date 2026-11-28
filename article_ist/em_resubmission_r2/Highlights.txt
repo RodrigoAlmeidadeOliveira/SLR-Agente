@@ -1,0 +1,7 @@
+Highlights
+
+- 1710 studies apply process mining, stochastic models or forecasting to SDLC data.
+- Forecasting leads every period; process mining leads after 2013.
+- Process mining and stochastic modelling meet in 14 of 1710 studies.
+- Two studies combine all three; none couples them with end-to-end evaluation.
+- Replication package: Zenodo DOI 10.5281/zenodo.24173218.

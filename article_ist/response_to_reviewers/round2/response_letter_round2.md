@@ -1,3 +1,7 @@
+# SUPERSEDED — do not upload
+
+This letter still describes a corpus of 506 studies and a triple intersection of 1 of 429. The manuscript in `article_ist/overleaf_package/` is the 456-study revision. The Reviewer 1 response that matches that manuscript is `response_letter_round2_reviewer1.md`.
+
 # Response to the reviewers — Revision 2
 
 **Manuscript:** INFSOF-D-26-00913R2 — "Process Mining and Stochastic Modeling for Software Process Forecasting: A Systematic Mapping Study with an LLM-Assisted Protocol"
